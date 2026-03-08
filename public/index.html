@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini RAG Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy-block">
+          <p class="eyebrow">Mini RAG / One-Screen Demo</p>
+          <h1>Mini RAG Demo</h1>
+          <p class="hero-copy">
+            This single screen demonstrates the full loop behind your project:
+            document ingestion, embedding storage in Postgres with pgvector,
+            semantic retrieval, and answer generation through an LLM.
+          </p>
+          <div class="hero-badges">
+            <span>Node.js</span>
+            <span>Express</span>
+            <span>PostgreSQL + pgvector</span>
+            <span>Transformers embeddings</span>
+            <span>Groq response generation</span>
+          </div>
+        </div>
+
+        <aside class="hero-side">
+          <p class="micro-label">Best LinkedIn demo flow</p>
+          <ol class="demo-steps">
+            <li>Upload or paste one short document.</li>
+            <li>Click <strong>Store Document</strong>.</li>
+            <li>Ask one direct question about that text.</li>
+            <li>Click <strong>Ask API</strong> and pause on the answer.</li>
+          </ol>
+        </aside>
+      </header>
+
+      <section class="flow-strip">
+        <div class="flow-step">
+          <span class="step-number">1</span>
+          <div>
+            <p class="micro-label">Ingest</p>
+            <strong>Load document text</strong>
+          </div>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">2</span>
+          <div>
+            <p class="micro-label">Embed</p>
+            <strong>Generate vector</strong>
+          </div>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">3</span>
+          <div>
+            <p class="micro-label">Store</p>
+            <strong>Save in pgvector</strong>
+          </div>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">4</span>
+          <div>
+            <p class="micro-label">Retrieve</p>
+            <strong>Find similar context</strong>
+          </div>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">5</span>
+          <div>
+            <p class="micro-label">Generate</p>
+            <strong>Return grounded answer</strong>
+          </div>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="panel">
+          <div class="panel-head">
+            <p class="panel-kicker">Step 1</p>
+            <h2>Add Knowledge</h2>
+            <p class="panel-copy">
+              Upload a file or paste text that should be stored and retrieved later.
+            </p>
+          </div>
+
+          <label class="file-picker" for="documentFile">
+            <span>Load from .txt, .md, .json</span>
+            <input
+              id="documentFile"
+              type="file"
+              accept=".txt,.md,.json,text/plain,application/json"
+            />
+          </label>
+
+          <label class="field-label" for="documentContent">Document content</label>
+          <textarea
+            id="documentContent"
+            rows="12"
+            placeholder="Paste knowledge here. Example: Node.js is a runtime environment for JavaScript."
+          ></textarea>
+
+          <div class="actions">
+            <button id="addDocumentButton" class="button-primary" type="button">
+              Store Document
+            </button>
+            <button id="fillSampleButton" class="button-ghost" type="button">
+              Load Sample
+            </button>
+          </div>
+
+          <div class="mini-card">
+            <p class="status-title">Stored document snapshot</p>
+            <div id="documentSummary" class="result-text muted-text">
+              Nothing stored in this session yet.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel answer-panel">
+          <div class="panel-head">
+            <p class="panel-kicker">Step 2</p>
+            <h2>Ask the API</h2>
+            <p class="panel-copy">
+              Query the stored knowledge and get an answer grounded in retrieved context.
+            </p>
+          </div>
+
+          <label class="field-label" for="questionInput">Question</label>
+          <textarea
+            id="questionInput"
+            rows="5"
+            placeholder="Ask something about the stored document."
+          ></textarea>
+
+          <div class="actions">
+            <button id="askButton" class="button-primary" type="button">
+              Ask API
+            </button>
+            <button id="fillQuestionButton" class="button-ghost" type="button">
+              Use Sample Question
+            </button>
+          </div>
+
+          <div class="answer-card">
+            <p class="status-title">Answer</p>
+            <div id="answerResult" class="answer-text">Waiting for question.</div>
+          </div>
+
+          <div class="grounding-note">
+            <span class="dot"></span>
+            Response should reflect what was uploaded through <code>/documents</code>.
+          </div>
+        </section>
+
+        <aside class="panel side-panel">
+          <div class="panel-head">
+            <p class="panel-kicker">Live Demo Console</p>
+            <h2>Session Signals</h2>
+            <p class="panel-copy">
+              Use this column during a video to show requests succeeding without exposing noisy raw vectors.
+            </p>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-card">
+              <p class="status-title">Last document ID</p>
+              <div id="metricDocumentId" class="metric-value">Not stored yet</div>
+            </div>
+            <div class="metric-card">
+              <p class="status-title">Last action</p>
+              <div id="metricLastAction" class="metric-value">Ready</div>
+            </div>
+          </div>
+
+          <div class="mini-card">
+            <p class="status-title">Document API result</p>
+            <pre id="documentResult" class="response-box">Waiting for input.</pre>
+          </div>
+
+          <div class="mini-card">
+            <p class="status-title">Activity feed</p>
+            <div id="activityFeed" class="activity-feed">
+              <p class="feed-item muted-text">Demo ready. Start by storing a document.</p>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
